@@ -220,3 +220,17 @@ textarea {
   color: #64b5f6;
   box-shadow: none;
 }
+
+.json-value {
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 0.2s;
+}
+
+.json-value:hover {
+  background-color: rgba(33, 150, 243, 0.15);
+}
+
+.json-value.json-value-copied {
+  background-color: rgba(76, 175, 80, 0.35);
+}
