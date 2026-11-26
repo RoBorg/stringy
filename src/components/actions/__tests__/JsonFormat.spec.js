@@ -26,15 +26,20 @@ describe('JsonFormat', () => {
       expect(wrapper.vm.error).toBe('');
     });
 
-    it('formats with tabs when selected', async () => {
-      // outputString is only recomputed when the input text changes, so
-      // changing indentType alone has no effect until the text changes too.
+    it('reformats with tabs when indentType changes', async () => {
       const wrapper = mountAction(JsonFormat, { inputString: '{"a":1}' });
 
       await wrapper.setData({ indentType: 'tabs' });
-      await wrapper.setProps({ inputString: '{"a":2}' });
 
-      expect(wrapper.vm.outputString).toBe(JSON.stringify({ a: 2 }, null, '\t'));
+      expect(wrapper.vm.outputString).toBe(JSON.stringify({ a: 1 }, null, '\t'));
+    });
+
+    it('reformats when the number of spaces changes', async () => {
+      const wrapper = mountAction(JsonFormat, { inputString: '{"a":1}' });
+
+      await wrapper.setData({ indentSpaces: 2 });
+
+      expect(wrapper.vm.outputString).toBe(JSON.stringify({ a: 1 }, null, 2));
     });
 
     it('sets an error for invalid JSON', () => {

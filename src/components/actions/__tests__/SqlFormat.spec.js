@@ -32,5 +32,13 @@ describe('SqlFormat', () => {
 
       expect(wrapper.vm.outputString).toContain('\t');
     });
+
+    it('shows an error instead of throwing for unparseable input', () => {
+      const wrapper = mountAction(SqlFormat, { inputString: '{"a":1,"b":[1,2]}' });
+
+      expect(wrapper.vm.error).not.toBe('');
+      expect(wrapper.vm.outputString).toBe('');
+      expect(wrapper.find('note-block-stub[alert]').exists()).toBe(true);
+    });
   });
 });

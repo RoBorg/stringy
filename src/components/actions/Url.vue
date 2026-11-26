@@ -153,7 +153,10 @@
           <tr>
             <th>Link QR Code</th>
             <td>
-              <qrcode-vue :value="url.href" :size="200"/>
+              <qrcode-vue v-if="qrCodeFits" :value="url.href" :size="200"/>
+              <template v-else>
+                Too long for a QR code
+              </template>
             </td>
           </tr>
         </tbody>
@@ -167,6 +170,11 @@
   import { debounce} from 'lodash';
   import action from './action.mixin';
   import { getIp, getIpInfo } from '../../helpers';
+
+  // Maximum byte-mode payload of a version 40 QR code at error correction
+  // level L (qrcode.vue's default). Larger values make qrcode.vue throw
+  // "RangeError: Data too long" during render.
+  const QR_MAX_BYTES = 2953;
 
   export default {
     name: 'Url',
@@ -187,6 +195,9 @@
       };
     },
     computed: {
+      qrCodeFits () {
+        return new TextEncoder().encode(this.url.href).length <= QR_MAX_BYTES;
+      },
       url () {
         try {
           const parser = document.createElement('a');

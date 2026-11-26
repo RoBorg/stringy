@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { flushPromises } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
+import QrcodeVue from 'qrcode.vue';
 import Url from '../Url.vue';
 import { mountAction } from '../../../../test/helpers/mountAction';
 
@@ -53,6 +54,40 @@ describe('Url', () => {
 
       expect(wrapper.vm.url.pathnameDecoded).toBe('/a b');
       expect(wrapper.vm.url.hashDecoded).toBe('c d');
+    });
+  });
+
+  describe('QR code', () => {
+    const urlOfLength = length => {
+      const prefix = 'https://example.com/';
+
+      return prefix + 'a'.repeat(length - prefix.length);
+    };
+
+    it('shows a QR code for a normal URL', () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ json: () => Promise.resolve({}) }));
+
+      const wrapper = mountAction(Url, { inputString: urlOfLength(2953) });
+
+      expect(wrapper.vm.qrCodeFits).toBe(true);
+      expect(wrapper.findComponent(QrcodeVue).exists()).toBe(true);
+    });
+
+    it('shows a message instead of a QR code for a URL that is too long', () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ json: () => Promise.resolve({}) }));
+
+      const wrapper = mountAction(Url, { inputString: urlOfLength(2954) });
+
+      expect(wrapper.vm.qrCodeFits).toBe(false);
+      expect(wrapper.findComponent(QrcodeVue).exists()).toBe(false);
+      expect(wrapper.text()).toContain('Too long for a QR code');
+    });
+
+    it('matches the real qrcode.vue capacity limit', () => {
+      const render = value => mount(QrcodeVue, { props: { value, renderAs: 'svg' } });
+
+      expect(() => render(urlOfLength(2953))).not.toThrow();
+      expect(() => render(urlOfLength(2954))).toThrow('Data too long');
     });
   });
 

@@ -27,7 +27,7 @@
       <label class="radio">
         <input type="radio" v-model="indentType" value="spaces">
         <span class="spaces-field">
-          <input type="number" v-model="indentSpaces" min="1" max="8" class="spaces-input">
+          <input type="number" v-model.number="indentSpaces" min="1" max="8" class="spaces-input">
           Spaces
         </span>
       </label>
@@ -49,29 +49,25 @@
     data() {
       return {
         indentType: 'spaces',
-        indentSpaces: 4,
-        error: '',
-        outputString: ''
+        indentSpaces: 4
       }
     },
-    watch: {
-      text: {
-        immediate: true,
-        handler (value) {
-          this.outputString = '';
-          this.error = '';
+    computed: {
+      result () {
+        try {
+          const json = JSON.parse(this.text);
+          const indent = this.indentType === 'tabs' ? '\t' : (parseInt(this.indentSpaces) || 0);
 
-          try {
-            const json = JSON.parse(value);
-
-            this.outputString = JSON.stringify(json, null, this.indentType === 'tabs' ? '\t' : parseInt(this.indentSpaces));
-          } catch (e) {
-            this.error = e.message;
-          }
-        },
-        set () {
-          // Do nothing
+          return { output: JSON.stringify(json, null, indent), error: '' };
+        } catch (e) {
+          return { output: '', error: e.message };
         }
+      },
+      outputString () {
+        return this.result.output;
+      },
+      error () {
+        return this.result.error;
       }
     },
     methods: {
@@ -94,18 +90,3 @@
   }
 </script>
 
-<style scoped>
-  .spaces-field {
-    vertical-align: middle;
-    padding-top: 0;
-    margin: 0;
-    min-height: 20px;
-    height: 20px;
-    line-height: 20px;
-  }
-
-  .spaces-field .spaces-input {
-    width: 2em;
-    height: 20px;
-  }
-</style>

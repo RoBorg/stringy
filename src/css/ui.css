@@ -234,3 +234,14 @@ textarea {
 .json-value.json-value-copied {
   background-color: rgba(76, 175, 80, 0.35);
 }
+
+.spaces-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spaces-field .spaces-input {
+  width: 4em;
+  padding: 2px 4px;
+}
